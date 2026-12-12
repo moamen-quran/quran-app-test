@@ -1,0 +1,35 @@
+name: Release frozen build
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pick the newest v-tag and rebuild its site.zip
+        run: |
+          git fetch --tags --force
+          TAG=$(git tag -l 'v*' --sort=-creatordate | head -1)
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          git checkout --detach "$TAG"
+          V=$(tr -d ' \r\n' < DEPLOY)
+          echo "DEPLOY=$V"
+          ls "backup/$V" | sort -t- -k2,2 -u | while read f; do cat "backup/$V/$f"; done | base64 -d > site.zip
+          test -s site.zip
+          unzip -t site.zip > /dev/null
+          sha256sum site.zip | tee site.zip.sha256
+      - name: Create the release with the frozen zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$TAG" site.zip site.zip.sha256 \
+            --title "$TAG — frozen build ($(date -u +%Y-%m-%d))" \
+            --notes "Frozen build of $TAG, published at https://moamen-quran.github.io/quran-app-test/ - rebuilt from the base64 parts inside this tag, so it does not depend on any later build." \
+          || gh release upload "$TAG" site.zip site.zip.sha256 --clobber
