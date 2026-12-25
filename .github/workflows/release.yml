@@ -33,3 +33,5 @@ jobs:
             --title "$TAG — frozen build ($(date -u +%Y-%m-%d))" \
             --notes "Frozen build of $TAG, published at https://moamen-quran.github.io/quran-app-test/ - rebuilt from the base64 parts inside this tag, so it does not depend on any later build." \
           || gh release upload "$TAG" site.zip site.zip.sha256 --clobber
+
+# release trigger 2026-12-25 (v90)
