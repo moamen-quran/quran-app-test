@@ -1,0 +1,7 @@
+Archive of the live test build v90, captured from https://moamen-quran.github.io/quran-app-test/ on 25 December 2026.
+
+This is a live capture, not a build tied to a commit: the base64 parts for v90 were replaced by v91 when v91 shipped, so this zip is the durable copy of what v90 served.
+
+Contents: the 18 code files served by the live site at capture time (index.html, sw.js, app.js, home58.js, home58.markup.js, v65.js, v57.js, icons-preview2.js, v65.css, ramadan_day.js, adhkar_day.js, adhkar_day.css, stories.css, home57.css, friday.js, friday.css, friday.json, friday_dhikr.js) plus MANIFEST.sha256 of those files. Images, audio, fonts and other assets are not included.
+
+At capture time the live site corresponded to repository commit 7eb3c9a; a full site archive of v90 (86,949,735 bytes) is also published as release v90.
