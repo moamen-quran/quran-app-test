@@ -29,9 +29,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          {
+            echo "Frozen build of $TAG, published at https://moamen-quran.github.io/quran-app-test/ - rebuilt from the base64 parts inside this tag, so it does not depend on any later build."
+            echo
+            echo "site.zip sha256: $(cut -d' ' -f1 site.zip.sha256)"
+            echo "site.zip bytes: $(stat -c%s site.zip)"
+          } > notes.md
           gh release create "$TAG" site.zip site.zip.sha256 \
             --title "$TAG — frozen build ($(date -u +%Y-%m-%d))" \
-            --notes "Frozen build of $TAG, published at https://moamen-quran.github.io/quran-app-test/ - rebuilt from the base64 parts inside this tag, so it does not depend on any later build." \
+            --notes-file notes.md \
           || gh release upload "$TAG" site.zip site.zip.sha256 --clobber
 
 # release trigger 2026-12-25 (v90)

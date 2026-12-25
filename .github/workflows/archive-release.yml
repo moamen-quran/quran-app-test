@@ -1,0 +1,33 @@
+name: Publish archive release
+on:
+  push:
+    tags: ['archive-*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the release with the captured archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="$GITHUB_REF_NAME"
+          V="${TAG#archive-}"
+          Z="archives/$V.zip"
+          S="archives/$V.sha256"
+          N="archives/$V.txt"
+          test -s "$Z"
+          test -s "$S"
+          test -s "$N"
+          {
+            cat "$N"
+            echo
+            echo "Archive sha256: $(cut -d' ' -f1 "$S")"
+            echo "Archive bytes: $(stat -c%s "$Z")"
+          } > notes.md
+          gh release create "$TAG" "$Z" "$S" \
+            --title "$TAG — archive captured from the live site" \
+            --notes-file notes.md \
+          || gh release upload "$TAG" "$Z" "$S" --clobber

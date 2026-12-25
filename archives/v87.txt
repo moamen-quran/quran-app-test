@@ -1,0 +1,7 @@
+Archive of the live test build v87, captured from https://moamen-quran.github.io/quran-app-test/ on 24 December 2026.
+
+This is a live capture, not a build tied to a commit: the base64 parts for v87 no longer exist in the repository (backup/v65L is overwritten on every deploy), so this zip cannot be rebuilt from any tag.
+
+Contents: the 9 code files served by the live site at capture time (index.html, sw.js, app.js, home58.js, home58.markup.js, v65.js, v57.js, icons-preview2.js, v65.css) plus MANIFEST.sha256 of those files. Images, audio, fonts and other assets are not included; they were unchanged between builds and were not re-captured.
+
+At capture time the live site corresponded to repository commit 1df0755.
