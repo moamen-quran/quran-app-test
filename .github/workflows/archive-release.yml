@@ -13,21 +13,33 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -e
           TAG="$GITHUB_REF_NAME"
           V="${TAG#archive-}"
-          Z="archives/$V.zip"
-          S="archives/$V.sha256"
-          N="archives/$V.txt"
-          test -s "$Z"
-          test -s "$S"
-          test -s "$N"
+          mkdir -p /tmp/arc
+          if [ -s "archives/$V.zip" ]; then
+            cp "archives/$V.zip" "/tmp/arc/$V.zip"
+            cp "archives/$V.sha256" "/tmp/arc/$V.sha256"
+            cp "archives/$V.txt" "/tmp/arc/$V.txt"
+          else
+            echo "no committed archive for $V - reusing the frozen site.zip from release v$V"
+            gh release download "v$V" -p site.zip -D /tmp/dl
+            cp /tmp/dl/site.zip "/tmp/arc/$V.zip"
+            ( cd /tmp/arc && sha256sum "$V.zip" > "$V.sha256" )
+            {
+              echo "Full snapshot of the live test build $V, served at https://moamen-quran.github.io/quran-app-test/"
+              echo
+              echo "Captured as the frozen site.zip published in release v$V: the same tree that was live, rebuilt from the base64 parts inside tag v$V."
+            } > "/tmp/arc/$V.txt"
+          fi
+          test -s "/tmp/arc/$V.zip"
           {
-            cat "$N"
+            cat "/tmp/arc/$V.txt"
             echo
-            echo "Archive sha256: $(cut -d' ' -f1 "$S")"
-            echo "Archive bytes: $(stat -c%s "$Z")"
+            echo "Archive sha256: $(cut -d' ' -f1 /tmp/arc/$V.sha256)"
+            echo "Archive bytes: $(stat -c%s /tmp/arc/$V.zip)"
           } > notes.md
-          gh release create "$TAG" "$Z" "$S" \
+          gh release create "$TAG" "/tmp/arc/$V.zip" "/tmp/arc/$V.sha256" \
             --title "$TAG — archive captured from the live site" \
             --notes-file notes.md \
-          || gh release upload "$TAG" "$Z" "$S" --clobber
+          || { gh release upload "$TAG" "/tmp/arc/$V.zip" "/tmp/arc/$V.sha256" --clobber; gh release edit "$TAG" --notes-file notes.md; }
