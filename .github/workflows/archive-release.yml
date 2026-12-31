@@ -23,8 +23,8 @@ jobs:
             cp "archives/$V.txt" "/tmp/arc/$V.txt"
           else
             echo "no committed archive for $V - reusing the frozen site.zip from release v$V"
-            gh release download "v$V" -p site.zip -D /tmp/dl
-            cp /tmp/dl/site.zip "/tmp/arc/$V.zip"
+            curl -fsSL -o "/tmp/arc/$V.zip" "https://github.com/moamen-quran/quran-app-test/releases/download/v$V/site.zip"
+            test -s "/tmp/arc/$V.zip"
             ( cd /tmp/arc && sha256sum "$V.zip" > "$V.sha256" )
             {
               echo "Full snapshot of the live test build $V, served at https://moamen-quran.github.io/quran-app-test/"
