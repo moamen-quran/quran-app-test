@@ -1,0 +1,8 @@
+Full snapshot of the live test build v110, captured from https://moamen-quran.github.io/quran-app-test/ on 31 December 2026.
+
+This is a live capture, not a build tied to a commit: it is the complete site as it was served that day (183 files, including images, audio, fonts and the Quran text), taken before any later build replaces it.
+
+Size: 20,222,745 bytes.
+sha256: b189ed7bf63579675abb2adb1cd605d7644d699532015dbc6f893d2507b07b93
+
+لقطة كاملة من الموقع الحيّ v110 بتاريخ ٣١/١٢/٢٠٢٦، ١٨٣ ملف. مش مربوطة بكوميت ولا ببيلد.
