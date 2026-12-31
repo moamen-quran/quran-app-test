@@ -9,13 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create the release with the captured archive
+      - name: Prepare the archive zip
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
         run: |
           set -e
-          TAG="$GITHUB_REF_NAME"
-          V="${TAG#archive-}"
+          V="${TAG_NAME#archive-}"
+          echo "V=$V" >> "$GITHUB_ENV"
           mkdir -p /tmp/arc
           if [ -s "archives/$V.zip" ]; then
             cp "archives/$V.zip" "/tmp/arc/$V.zip"
@@ -26,20 +26,24 @@ jobs:
             curl -fsSL -o "/tmp/arc/$V.zip" "https://github.com/moamen-quran/quran-app-test/releases/download/v$V/site.zip"
             test -s "/tmp/arc/$V.zip"
             ( cd /tmp/arc && sha256sum "$V.zip" > "$V.sha256" )
-            {
-              echo "Full snapshot of the live test build $V, served at https://moamen-quran.github.io/quran-app-test/"
-              echo
-              echo "Captured as the frozen site.zip published in release v$V: the same tree that was live, rebuilt from the base64 parts inside tag v$V."
-            } > "/tmp/arc/$V.txt"
+            printf 'Full snapshot of the live test build %s, served at https://moamen-quran.github.io/quran-app-test/\n\nThe same tree that was live, taken from the frozen site.zip of release v%s.\n' "$V" "$V" > "/tmp/arc/$V.txt"
           fi
           test -s "/tmp/arc/$V.zip"
+          stat -c%s "/tmp/arc/$V.zip"
+          cat "/tmp/arc/$V.sha256"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          V="$V"
           {
             cat "/tmp/arc/$V.txt"
             echo
             echo "Archive sha256: $(cut -d' ' -f1 /tmp/arc/$V.sha256)"
             echo "Archive bytes: $(stat -c%s /tmp/arc/$V.zip)"
           } > notes.md
-          gh release create "$TAG" "/tmp/arc/$V.zip" "/tmp/arc/$V.sha256" \
-            --title "$TAG — archive captured from the live site" \
+          gh release create "$GITHUB_REF_NAME" "/tmp/arc/$V.zip" "/tmp/arc/$V.sha256" \
+            --title "$GITHUB_REF_NAME — archive captured from the live site" \
             --notes-file notes.md \
-          || { gh release upload "$TAG" "/tmp/arc/$V.zip" "/tmp/arc/$V.sha256" --clobber; gh release edit "$TAG" --notes-file notes.md; }
+          || { gh release upload "$GITHUB_REF_NAME" "/tmp/arc/$V.zip" "/tmp/arc/$V.sha256" --clobber; gh release edit "$GITHUB_REF_NAME" --notes-file notes.md; }
