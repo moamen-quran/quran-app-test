@@ -30,6 +30,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           {
+            if [ -f "release-notes/$TAG.md" ]; then cat "release-notes/$TAG.md"; echo; fi
             echo "Frozen build of $TAG, published at https://moamen-quran.github.io/quran-app-test/ - rebuilt from the base64 parts inside this tag, so it does not depend on any later build."
             echo
             echo "site.zip sha256: $(cut -d' ' -f1 site.zip.sha256)"
@@ -67,3 +68,4 @@ jobs:
 # release trigger v109 2026-12-30
 # release trigger v110 2026-12-30
 # release trigger v111 2026-12-31
+# release trigger v111 notes 2026-12-31
